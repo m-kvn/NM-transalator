@@ -10,6 +10,25 @@ at startup, downloading the model files on the first run. It uses an NVIDIA GPU
 when CUDA is available to PyTorch and falls back to CPU. The training scripts
 below are independent of the API.
 
+### Run in Docker on an NVIDIA GPU
+
+On the GPU server, install a compatible NVIDIA driver and configure the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+The image includes CUDA 12.6 and runs one API worker with one model copy. The
+worker translates one request at a time. Budget at least 2 GB of free VRAM per
+container. This is an estimate, and Docker does not reserve or cap GPU memory.
+
+```sh
+docker build -t nm-translator:cuda .
+docker run --rm --gpus device=0 -p 8000:8000 \
+  -v nm-translator-model:/model-cache nm-translator:cuda
+```
+
+Use `device=0` for the first NVIDIA GPU. The named volume caches the model after
+the first download. The API listens on port 8000 when the model is loaded.
+
+### Run directly with Python
+
 Use a fresh Python environment for the API. On a GPU server, install the
 [CUDA-enabled PyTorch build](https://pytorch.org/get-started/locally/) for your
 system before installing the remaining API dependencies.
