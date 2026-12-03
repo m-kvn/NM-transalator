@@ -1,6 +1,47 @@
 
 # NM transalator
 
+## Arabic-to-English API
+
+The async `POST /translate` endpoint accepts an Arabic word or sentence and
+returns an English translation. The API loads the pretrained
+[Helsinki-NLP Arabic-to-English model](https://huggingface.co/Helsinki-NLP/opus-mt-ar-en)
+at startup, downloading the model files on the first run. It uses an NVIDIA GPU
+when CUDA is available to PyTorch and falls back to CPU. The training scripts
+below are independent of the API.
+
+Use a fresh Python environment for the API. On a GPU server, install the
+[CUDA-enabled PyTorch build](https://pytorch.org/get-started/locally/) for your
+system before installing the remaining API dependencies.
+
+```sh
+python -m pip install -r requirements-api.txt
+python -m uvicorn translation_api:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://localhost:8000/docs` on the server to try the endpoint, or replace
+`localhost` with the server's address when calling it from another machine.
+The API has no built-in authentication.
+
+```http
+POST /translate HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"text":"مرحبا"}
+```
+
+Example response:
+
+```json
+{"translation":"Hey."}
+```
+
+The endpoint returns HTTP 422 for empty text, text over 2,000 characters, or
+input that exceeds the model's token limit.
+
+## Original training project
+
 **This is a PyTorch implementation of an Arabic to English Neural Machine Translation built using Transformers architecture ([Attention Is All You Need](https://arxiv.org/pdf/1706.03762.pdf))**
 
 ## Why Arabic→English is Hard
